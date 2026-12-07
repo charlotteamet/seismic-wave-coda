@@ -14,3 +14,8 @@ On this day, I read about the different types of waves :
 - Surface wave : last ones to arrive, produce the shaking and damage
   - love horizontal transverse motion
   - Rayleigh horizontal and vertical motions
+Coda : is the persisting vibration that last after the principal waves. This particular wave's amplitude disminish with time until the signal is back at normal (background noise).
+
+Analyzing seismic waves, their velocity, their arrival times, their phases is useful because it allows : 
+- to detect liquid layers of the earth
+- to locate the earthquake
