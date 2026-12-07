@@ -12,5 +12,5 @@ On this day, I read about the different types of waves :
 - P-waves (P=primary) : push motion, compression and expansion, fast, arrive first
 - S-waves (S = secondary) : perpendicular motion, slower, disappear in liquid, arrive after 
 - Surface wave : last ones to arrive, produce the shaking and damage
-- - love horizontal transverse motion
-- - Rayleigh horizontal and vertical motions
+ - love horizontal transverse motion
+ - Rayleigh horizontal and vertical motions
