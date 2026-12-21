@@ -1,0 +1,636 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/charlotteamet/seismic-wave-coda/blob/main/notebooks/02_dataset_creation\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "vmGzMPVa2JaG"
+      },
+      "source": [
+        "# Dataset creation\n",
+        "\n",
+        "The goal of this notebook is to create a dataset of seismic events to use it for phase picking.\n",
+        "\n",
+        "To do so I am going to follow the following steps :"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 2,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 599
+        },
+        "id": "8aQLyEMo0-bw",
+        "outputId": "2051946b-8127-4462-fe2c-b5a47174689c"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Collecting obspy\n",
+            "  Downloading obspy-1.5.2-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (4.1 kB)\n",
+            "Requirement already satisfied: numpy>=1.21 in /usr/local/lib/python3.13/dist-packages (from obspy) (2.4.6)\n",
+            "Requirement already satisfied: scipy>=1.7 in /usr/local/lib/python3.13/dist-packages (from obspy) (1.16.3)\n",
+            "Requirement already satisfied: matplotlib>=3.3 in /usr/local/lib/python3.13/dist-packages (from obspy) (3.10.0)\n",
+            "Requirement already satisfied: lxml in /usr/local/lib/python3.13/dist-packages (from obspy) (6.2.1)\n",
+            "Requirement already satisfied: setuptools in /usr/local/lib/python3.13/dist-packages (from obspy) (84.2.1)\n",
+            "Requirement already satisfied: sqlalchemy>=1.4 in /usr/local/lib/python3.13/dist-packages (from obspy) (2.1.10)\n",
+            "Requirement already satisfied: decorator in /usr/local/lib/python3.13/dist-packages (from obspy) (4.4.2)\n",
+            "Requirement already satisfied: requests in /usr/local/lib/python3.13/dist-packages (from obspy) (2.34.2)\n",
+            "Requirement already satisfied: contourpy>=1.0.1 in /usr/local/lib/python3.13/dist-packages (from matplotlib>=3.3->obspy) (1.4.0)\n",
+            "Requirement already satisfied: cycler>=0.10 in /usr/local/lib/python3.13/dist-packages (from matplotlib>=3.3->obspy) (0.12.1)\n",
+            "Requirement already satisfied: fonttools>=4.22.0 in /usr/local/lib/python3.13/dist-packages (from matplotlib>=3.3->obspy) (4.69.1)\n",
+            "Requirement already satisfied: kiwisolver>=1.3.1 in /usr/local/lib/python3.13/dist-packages (from matplotlib>=3.3->obspy) (1.5.1)\n",
+            "Requirement already satisfied: packaging>=20.0 in /usr/local/lib/python3.13/dist-packages (from matplotlib>=3.3->obspy) (26.4)\n",
+            "Requirement already satisfied: pillow>=8 in /usr/local/lib/python3.13/dist-packages (from matplotlib>=3.3->obspy) (13.0.0)\n",
+            "Requirement already satisfied: pyparsing>=2.3.1 in /usr/local/lib/python3.13/dist-packages (from matplotlib>=3.3->obspy) (3.3.4)\n",
+            "Requirement already satisfied: python-dateutil>=2.7 in /usr/local/lib/python3.13/dist-packages (from matplotlib>=3.3->obspy) (2.9.0.post0)\n",
+            "Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.13/dist-packages (from python-dateutil>=2.7->matplotlib>=3.3->obspy) (1.17.0)\n",
+            "Requirement already satisfied: typing-extensions>=4.6.0 in /usr/local/lib/python3.13/dist-packages (from sqlalchemy>=1.4->obspy) (4.16.0)\n",
+            "Requirement already satisfied: charset_normalizer<4,>=2 in /usr/local/lib/python3.13/dist-packages (from requests->obspy) (3.4.9)\n",
+            "Requirement already satisfied: idna<4,>=2.5 in /usr/local/lib/python3.13/dist-packages (from requests->obspy) (3.22)\n",
+            "Requirement already satisfied: urllib3<3,>=1.26 in /usr/local/lib/python3.13/dist-packages (from requests->obspy) (2.8.1)\n",
+            "Requirement already satisfied: certifi>=2023.5.7 in /usr/local/lib/python3.13/dist-packages (from requests->obspy) (2026.11.20)\n",
+            "Downloading obspy-1.5.2-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.3 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m15.3/15.3 MB\u001b[0m \u001b[31m32.8 MB/s\u001b[0m  \u001b[33m0:00:00\u001b[0m\n",
+            "\u001b[?25hInstalling collected packages: obspy\n",
+            "Successfully installed obspy-1.5.2\n"
+          ]
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "application/vnd.colab-display-data+json": {
+              "pip_warning": {
+                "packages": [
+                  "signal"
+                ]
+              },
+              "id": "8ab59aa77823441b91828f8e68274912"
+            }
+          },
+          "metadata": {}
+        }
+      ],
+      "source": [
+        "pip install obspy"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "id": "IxSlmH2g0hPk"
+      },
+      "outputs": [],
+      "source": [
+        "# imports\n",
+        "\n",
+        "import os, time\n",
+        "import numpy as np\n",
+        "import pandas as pd\n",
+        "import matplotlib.pyplot as plt\n",
+        "from obspy import UTCDateTime, read\n",
+        "from obspy.clients.fdsn import Client\n",
+        "from obspy.geodetics import gps2dist_azimuth, kilometers2degrees\n",
+        "from obspy.taup import TauPyModel"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 2,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "cUN8fKXx09YK",
+        "outputId": "579d1c15-8a2b-457c-f67b-1ab33c024d00"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "142 events\n"
+          ]
+        }
+      ],
+      "source": [
+        "client = Client(\"GEOFON\")\n",
+        "\n",
+        "cat = client.get_events(\n",
+        "    starttime=UTCDateTime(\"2018-01-01\"), endtime=UTCDateTime(\"2025-12-01\"),\n",
+        "    minmagnitude=5.0,\n",
+        "    minlatitude=34, maxlatitude=46, minlongitude=5, maxlongitude=30,\n",
+        ")\n",
+        "\n",
+        "print(len(cat), \"events\")"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "U4bPKkFH9xwy"
+      },
+      "source": [
+        "Create dataframe"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 3,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 519
+        },
+        "id": "Mjdy0_N01Ueg",
+        "outputId": "44cc8968-c22b-4734-afde-1b75895c2a08"
+      },
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "       event_id                         time     lat     lon  depth_km   mag\n",
+              "0   gfz2020vimx  2020-10-30T11:51:27.310000Z  37.903  26.819      10.0  6.97\n",
+              "1   gfz2018uyjt  2018-10-25T22:54:51.750000Z  37.517  20.613      10.0  6.81\n",
+              "2   gfz2020ipwv  2020-05-02T12:51:06.510000Z  34.275  25.753      10.0  6.58\n",
+              "3   gfz2019xdig  2019-11-26T02:54:13.120000Z  41.413  19.540      24.2  6.41\n",
+              "4   gfz2020zocb  2020-12-29T11:19:55.620000Z  45.481  16.213      10.0  6.37\n",
+              "5   gfz2021tzpm  2021-10-12T09:24:06.230000Z  35.134  26.246      24.2  6.29\n",
+              "6   gfz2021eksc  2021-03-04T18:38:20.190000Z  39.791  22.288      10.0  6.28\n",
+              "7   gfz2021eiga  2021-03-03T10:16:11.650000Z  39.788  22.191      10.0  6.25\n",
+              "8   gfz2025hxju  2025-04-23T09:49:11.320000Z  40.921  28.104      10.0  6.20\n",
+              "9   gfz2025jxwn  2025-05-22T03:19:35.960000Z  35.731  25.811      72.6  6.17\n",
+              "10  gfz2025ppbq  2025-08-10T16:53:47.370000Z  39.280  28.052      10.0  6.13\n",
+              "11  gfz2025vbuq  2025-10-27T19:48:29.750000Z  39.233  28.187      10.0  6.02\n",
+              "12  gfz2021fiwj  2021-03-18T00:04:07.370000Z  36.901   5.169      10.0  5.98\n",
+              "13  gfz2025jixq  2025-05-13T22:51:15.500000Z  35.288  26.881      68.3  5.98\n",
+              "14  gfz2019xfmq  2019-11-27T07:23:40.730000Z  35.701  23.194      53.8  5.97"
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-f536085c-94ae-4aa0-9a1e-72154f9c5785\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>event_id</th>\n",
+              "      <th>time</th>\n",
+              "      <th>lat</th>\n",
+              "      <th>lon</th>\n",
+              "      <th>depth_km</th>\n",
+              "      <th>mag</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>gfz2020vimx</td>\n",
+              "      <td>2020-10-30T11:51:27.310000Z</td>\n",
+              "      <td>37.903</td>\n",
+              "      <td>26.819</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.97</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>gfz2018uyjt</td>\n",
+              "      <td>2018-10-25T22:54:51.750000Z</td>\n",
+              "      <td>37.517</td>\n",
+              "      <td>20.613</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.81</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>gfz2020ipwv</td>\n",
+              "      <td>2020-05-02T12:51:06.510000Z</td>\n",
+              "      <td>34.275</td>\n",
+              "      <td>25.753</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.58</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>gfz2019xdig</td>\n",
+              "      <td>2019-11-26T02:54:13.120000Z</td>\n",
+              "      <td>41.413</td>\n",
+              "      <td>19.540</td>\n",
+              "      <td>24.2</td>\n",
+              "      <td>6.41</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>gfz2020zocb</td>\n",
+              "      <td>2020-12-29T11:19:55.620000Z</td>\n",
+              "      <td>45.481</td>\n",
+              "      <td>16.213</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.37</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>5</th>\n",
+              "      <td>gfz2021tzpm</td>\n",
+              "      <td>2021-10-12T09:24:06.230000Z</td>\n",
+              "      <td>35.134</td>\n",
+              "      <td>26.246</td>\n",
+              "      <td>24.2</td>\n",
+              "      <td>6.29</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>6</th>\n",
+              "      <td>gfz2021eksc</td>\n",
+              "      <td>2021-03-04T18:38:20.190000Z</td>\n",
+              "      <td>39.791</td>\n",
+              "      <td>22.288</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.28</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>7</th>\n",
+              "      <td>gfz2021eiga</td>\n",
+              "      <td>2021-03-03T10:16:11.650000Z</td>\n",
+              "      <td>39.788</td>\n",
+              "      <td>22.191</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.25</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>8</th>\n",
+              "      <td>gfz2025hxju</td>\n",
+              "      <td>2025-04-23T09:49:11.320000Z</td>\n",
+              "      <td>40.921</td>\n",
+              "      <td>28.104</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.20</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>9</th>\n",
+              "      <td>gfz2025jxwn</td>\n",
+              "      <td>2025-05-22T03:19:35.960000Z</td>\n",
+              "      <td>35.731</td>\n",
+              "      <td>25.811</td>\n",
+              "      <td>72.6</td>\n",
+              "      <td>6.17</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>10</th>\n",
+              "      <td>gfz2025ppbq</td>\n",
+              "      <td>2025-08-10T16:53:47.370000Z</td>\n",
+              "      <td>39.280</td>\n",
+              "      <td>28.052</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.13</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>11</th>\n",
+              "      <td>gfz2025vbuq</td>\n",
+              "      <td>2025-10-27T19:48:29.750000Z</td>\n",
+              "      <td>39.233</td>\n",
+              "      <td>28.187</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>6.02</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>12</th>\n",
+              "      <td>gfz2021fiwj</td>\n",
+              "      <td>2021-03-18T00:04:07.370000Z</td>\n",
+              "      <td>36.901</td>\n",
+              "      <td>5.169</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>5.98</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>13</th>\n",
+              "      <td>gfz2025jixq</td>\n",
+              "      <td>2025-05-13T22:51:15.500000Z</td>\n",
+              "      <td>35.288</td>\n",
+              "      <td>26.881</td>\n",
+              "      <td>68.3</td>\n",
+              "      <td>5.98</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>14</th>\n",
+              "      <td>gfz2019xfmq</td>\n",
+              "      <td>2019-11-27T07:23:40.730000Z</td>\n",
+              "      <td>35.701</td>\n",
+              "      <td>23.194</td>\n",
+              "      <td>53.8</td>\n",
+              "      <td>5.97</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-f536085c-94ae-4aa0-9a1e-72154f9c5785')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-f536085c-94ae-4aa0-9a1e-72154f9c5785 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-f536085c-94ae-4aa0-9a1e-72154f9c5785');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "events",
+              "summary": "{\n  \"name\": \"events\",\n  \"rows\": 142,\n  \"fields\": [\n    {\n      \"column\": \"event_id\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 142,\n        \"samples\": [\n          \"gfz2021avuk\",\n          \"gfz2023bsvb\",\n          \"gfz2024sgih\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"time\",\n      \"properties\": {\n        \"dtype\": \"object\",\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"lat\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 2.981500327356642,\n        \"min\": 34.132,\n        \"max\": 45.878,\n        \"num_unique_values\": 142,\n        \"samples\": [\n          38.39,\n          35.834,\n          45.682\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"lon\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 5.288821313513541,\n        \"min\": 5.169,\n        \"max\": 29.755,\n        \"num_unique_values\": 141,\n        \"samples\": [\n          17.983,\n          27.888,\n          25.339\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"depth_km\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 38.46005149999772,\n        \"min\": 4.5,\n        \"max\": 275.2,\n        \"num_unique_values\": 62,\n        \"samples\": [\n          40.0,\n          19.0,\n          10.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"mag\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0.38935000607428644,\n        \"min\": 5.0,\n        \"max\": 6.97,\n        \"num_unique_values\": 76,\n        \"samples\": [\n          6.37,\n          5.46,\n          6.13\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 3
+        }
+      ],
+      "source": [
+        "rows = []\n",
+        "for ev in cat:\n",
+        "    o = ev.origins[0]\n",
+        "    m = ev.magnitudes[0]\n",
+        "    rows.append(dict(event_id=str(ev.resource_id).split(\"/\")[-1], time=o.time,\n",
+        "                     lat=o.latitude, lon=o.longitude,\n",
+        "                     depth_km=(o.depth) / 1000, mag=m.mag))\n",
+        "events = pd.DataFrame(rows).sort_values(\"mag\", ascending=False).reset_index(drop=True)\n",
+        "events.head(15)"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "ebR00kpZ_TyE"
+      },
+      "source": [
+        "For coda analysis, regional distances between 100–1000 km are  better than teleseismic ones because the coda stays visible above background noise.\n",
+        "\n",
+        "I ask the GEOFON catalogue for events with a magnitude higher than 5 and events between 2018-01-01 and 2025-12-01 inside a bounding box covering the central and eastern Mediterranean because this region is more prone to seismic events. This gives a practical dataset of strong, recent events (here 142 earthquakes).\n",
+        "\n",
+        "I put all 143 events into a pandas table sorted by magnitude to recover them more easily."
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "lmLZqWOHAimN"
+      },
+      "source": [
+        "### Paring events and stations\n",
+        "\n",
+        "To download a single waveform we need to pair a specific earthquake with a sensor in order to have information on the time, the station and the channel.\n",
+        "\n",
+        "In order to call get_waveforms, the informations on time, latitude, longitude and the data of the sensor are required.\n",
+        "\n",
+        "To chose those stations, I chose to keep it between a region of 100-1000km, to consider only regional signals. Events between 100-1000 km of the station will have a clear signal that will be easier to process.\n",
+        "\n",
+        "Here I am then going to select 6 stations per events, this will allow us to have backups if one sensor has missing data."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "id": "yawC7uX49zt3"
+      },
+      "outputs": [],
+      "source": [
+        "MAX_STATIONS = 6\n",
+        "rows = []\n",
+        "\n",
+        "for _, ev in events.iterrows():\n",
+        "    try:\n",
+        "        inv_ev = client.get_stations(\n",
+        "            network=\"GE\", channel=\"BHZ,HHZ\", level=\"channel\",\n",
+        "            latitude=ev.lat, longitude=ev.lon, minradius=0.9, maxradius=9.0,\n",
+        "            starttime=ev.time, endtime=ev.time + 3600,\n",
+        "        )\n",
+        "    except Exception:\n",
+        "      #if to station found in this area\n",
+        "        continue\n",
+        "\n",
+        "    near = []\n",
+        "    for net in inv_ev:\n",
+        "        for sta in net:\n",
+        "            dist_km = gps2dist_azimuth(ev.lat, ev.lon, sta.latitude, sta.longitude)[0] / 1000\n",
+        "            chan = sorted({c.code for c in sta.channels})[0]\n",
+        "            near.append((dist_km, sta.code, net.code, chan))\n",
+        "\n",
+        "    for dist_km, sta_code, net_code, chan in sorted(near)[:MAX_STATIONS]:\n",
+        "        rows.append({\n",
+        "            **ev.to_dict(),\n",
+        "            \"net\": net_code, \"sta\": sta_code, \"chan\": chan,\n",
+        "            \"dist_km\": round(dist_km, 1),\n",
+        "        })\n",
+        "\n",
+        "pairs = pd.DataFrame(rows)\n",
+        "print(f\"{len(pairs)} station-EQ pairs for {pairs.event_id.nunique()} events\")\n",
+        "pairs.head(10)"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "kIGL-CXtAYvc"
+      },
+      "source": [
+        "### Download the sismograms\n",
+        "\n",
+        "To download the sismic events, we're going to use the get_waveform function and keep the recording from 2 min before the origin time until 15 minutes after it.\n",
+        "\n",
+        "Every waveform will be downloaded in a .mseed file"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "colab": {
+          "background_save": true
+        },
+        "id": "B6HtT9zlAZX0"
+      },
+      "outputs": [],
+      "source": [
+        "CACHE = \"mseed_cache\"\n",
+        "os.makedirs(CACHE, exist_ok=True)\n",
+        "pairs[\"status\"], pairs[\"file\"] = \"error\", None\n",
+        "\n",
+        "for i, r in pairs.iterrows():\n",
+        "    path = f\"{CACHE}/{r.event_id}_{r.net}_{r.sta}.mseed\"\n",
+        "    if os.path.exists(path):\n",
+        "        pairs.loc[i, [\"status\", \"file\"]] = [\"cached\", path]\n",
+        "        continue\n",
+        "    try:\n",
+        "        st = client.get_waveforms(r.net, r.sta, \"*\", r.chan, r.time - 120, r.time + 900)\n",
+        "        if len(st):\n",
+        "            st.write(path, format=\"MSEED\")\n",
+        "            pairs.loc[i, [\"status\", \"file\"]] = [\"ok\", path]\n",
+        "            time.sleep(0.3)\n",
+        "        else:\n",
+        "            pairs.loc[i, \"status\"] = \"empty\"\n",
+        "    except Exception as e:\n",
+        "        pairs.loc[i, \"status\"] = f\"error: {type(e).__name__}\"\n",
+        "\n",
+        "print(pairs[\"status\"].value_counts())"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "8DI9bdBFC9LM"
+      },
+      "source": [
+        "### Data cleansing\n",
+        "\n",
+        "Once all the signal have been downloaded the next step is to remove signals that are not usable :    \n",
+        "- signal with holes\n",
+        "- signal with a sampling rate lower than 20 Hz\n",
+        "- signal with a SNR lower than 3\n",
+        "\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "id": "FVJPIPpnBIl4"
+      },
+      "outputs": [],
+      "source": [
+        "# We first start with dealing with signal"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "id": "TP8XTP1qDuHH"
+      },
+      "outputs": [],
+      "source": [
+        "# Then we resample data that have sampling rate < 20 Hz"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "fGZkEzYlD9j1"
+      },
+      "source": []
+    }
+  ],
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyMAGEpPAT8rRYJZA7eUAQoC",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "display_name": "Python 3",
+      "name": "python3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 0
+}
